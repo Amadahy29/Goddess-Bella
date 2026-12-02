@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Admin — Goddess Bella</title>
+<meta name="robots" content="noindex,nofollow">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<nav><div class="wrap">
+  <div class="brand">GODDESS BELLA · ADMIN</div>
+  <div class="links"><a href="index.html">Home</a><a href="members.html">Members</a></div>
+</div></nav>
+
+<div id="login" class="box">
+  <h2>Admin Login</h2>
+  <label>Username</label><input id="u" autocomplete="username">
+  <label>Password</label><input id="p" type="password" autocomplete="current-password">
+  <p class="err" id="err"></p>
+  <button class="btn primary" style="width:100%;margin-top:10px" id="go">Enter</button>
+</div>
+
+<div id="area" class="wrap hidden">
+  <div class="topbar">
+    <h2 style="margin:0">Admin Panel</h2>
+    <div><span id="who" style="color:var(--muted);margin-right:12px"></span><button class="btn ghost" onclick="logout()">Log out</button></div>
+  </div>
+
+  <div class="notice">
+    A static GitHub site can't save changes by itself. This form builds the new entry for you:
+    <b>1)</b> upload the image/video files to the <code>media/</code> folder on GitHub,
+    <b>2)</b> fill this form, <b>3)</b> copy the output into <code>content.json</code> on GitHub and commit.
+    It goes live in ~1 minute.
+  </div>
+
+  <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(280px,1fr))">
+    <div class="card">
+      <h3>Add new item</h3>
+      <label>Title</label><input id="t" placeholder="e.g. Red Latex Photoset #12">
+      <label>Type</label><select id="ty"><option value="pics">Pictures</option><option value="video">Video</option></select>
+      <label>Price</label><input id="pr" placeholder="€15">
+      <label>Teaser image path (blurred publicly)</label><input id="th" placeholder="media/thumbs/set12.jpg">
+      <label>Full content link (members only)</label><input id="ur" placeholder="https://… or media/clips/set12.mp4">
+      <label>Public buy link (optional)</label><input id="bu" placeholder="https://www.clips4sale.com/…">
+      <button class="btn primary" style="width:100%;margin-top:16px" id="mk">Generate entry</button>
+    </div>
+    <div class="card">
+      <h3>Paste into content.json</h3>
+      <p>Add this inside the <code>[ ]</code> list, with a comma between entries. Newest first is best.</p>
+      <textarea id="out" readonly></textarea>
+      <button class="btn ghost" style="margin-top:10px" id="cp">Copy</button>
+    </div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+<script>
+function gate(){
+  const s=getSession();
+  if(!s||s.role!=='admin') return;
+  document.getElementById('login').classList.add('hidden');
+  document.getElementById('area').classList.remove('hidden');
+  document.getElementById('who').textContent=s.u;
+}
+async function doLogin(){
+  const err=document.getElementById('err'); err.textContent='';
+  try{
+    const s=await tryLogin(document.getElementById('u').value,document.getElementById('p').value);
+    if(!s||s.role!=='admin'){ if(s) logoutQuiet(); err.textContent='Admin access only.'; return; }
+    gate();
+  }catch(e){err.textContent='Login unavailable.';}
+}
+function logoutQuiet(){try{sessionStorage.removeItem('bella_session')}catch(e){}}
+document.getElementById('go').onclick=doLogin;
+document.getElementById('p').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin();});
+document.getElementById('mk').onclick=()=>{
+  const g=id=>document.getElementById(id).value.trim();
+  const o={id:'item-'+Date.now(),title:g('t'),type:g('ty'),price:g('pr'),thumb:g('th'),url:g('ur'),buyUrl:g('bu'),date:new Date().toISOString().slice(0,10)};
+  Object.keys(o).forEach(k=>{if(o[k]==='')delete o[k];});
+  document.getElementById('out').value=JSON.stringify(o,null,2)+',';
+};
+document.getElementById('cp').onclick=()=>{navigator.clipboard.writeText(document.getElementById('out').value);};
+gate();
+</script>
+</body>
+</html>

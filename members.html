@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Members — Goddess Bella</title>
+<meta name="robots" content="noindex,nofollow">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<nav><div class="wrap">
+  <div class="brand">GODDESS BELLA</div>
+  <div class="links"><a href="index.html">Home</a><a href="admin.html">Admin</a></div>
+</div></nav>
+
+<div id="login" class="box">
+  <h2>Members Only</h2>
+  <label>Username</label><input id="u" autocomplete="username">
+  <label>Password</label><input id="p" type="password" autocomplete="current-password">
+  <p class="err" id="err"></p>
+  <button class="btn primary" style="width:100%;margin-top:10px" id="go">Enter</button>
+  <p class="sub" style="text-align:center;margin-top:16px;font-size:.85rem">No login? Message the <a href="https://t.me/GoddessBellaBot">bot</a>.</p>
+</div>
+
+<div id="area" class="wrap hidden">
+  <div class="topbar">
+    <h2 style="margin:0">The Vault</h2>
+    <div><span id="who" style="color:var(--muted);margin-right:12px"></span><button class="btn ghost" onclick="logout()">Log out</button></div>
+  </div>
+  <div class="grid" id="grid"></div>
+</div>
+
+<script src="app.js"></script>
+<script>
+async function show(){
+  const s=getSession(); if(!s) return;
+  document.getElementById('login').classList.add('hidden');
+  document.getElementById('area').classList.remove('hidden');
+  document.getElementById('who').textContent=s.u+(s.role==='admin'?' (admin)':'');
+  const items=await loadContent();
+  document.getElementById('grid').innerHTML=items.length?items.map(i=>renderItem(i,true)).join(''):'<p class="sub">Nothing here yet — check back soon.</p>';
+}
+async function doLogin(){
+  const err=document.getElementById('err'); err.textContent='';
+  try{
+    const s=await tryLogin(document.getElementById('u').value,document.getElementById('p').value);
+    if(!s){err.textContent='Wrong username or password.';return;}
+    show();
+  }catch(e){err.textContent='Login unavailable. (Open the site over https or a local server.)';}
+}
+document.getElementById('go').onclick=doLogin;
+document.getElementById('p').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin();});
+show();
+</script>
+</body>
+</html>
