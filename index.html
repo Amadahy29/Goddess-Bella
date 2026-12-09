@@ -24,14 +24,15 @@
 <nav><div class="wrap">
   <div class="brand">GODDESS BELLA</div>
   <div class="links">
-    <a href="#about">About</a><a href="#vault">Vault</a><a href="#pay">Tribute</a><a href="#links">Links</a>
-    <a href="members.html">Members</a>
+    <a href="#about">About</a><a href="#vault">Vault</a><a href="#tip">Tip</a><a href="#pay">Tribute</a><a href="#links">Links</a>
+    <a href="chat.html">Chat</a><a href="members.html">Members</a>
   </div>
 </div></nav>
 
 <a id="livebanner" class="livebar hidden" href="members.html"><span class="dot"></span><b>LIVE NOW</b> <span id="livetitle"></span> — log in to join →</a>
 <header class="hero">
   <div class="bg" role="img" aria-label="Goddess Bella cover"></div>
+  <video id="herovid" class="herovid" muted loop playsinline preload="none" aria-hidden="true" disablePictureInPicture></video>
   <div class="content">
     <h1>Kneel &amp; <span>Subscribe.</span></h1>
     <p class="tag">Dutch Findomme. Spoiled, bratty, expensive, dominant. Money collector. New victims &amp; weak men — you know what to do.</p>
@@ -43,32 +44,18 @@
 </header>
 
 <section id="preview" class="previewsec"><div class="wrap">
-  <h2>Gallery</h2>
+  <h2>Latest</h2>
+  <p class="sub">Newest videos. No login needed.</p>
+  <div class="vgrid" id="latestgrid"></div>
+  <div id="topwrap" class="hidden"><h2 style="margin-top:46px">Most Watched</h2>
+  <p class="sub">What everyone keeps coming back to.</p>
+  <div class="vgrid" id="topgrid"></div></div>
+  <h2 style="margin-top:46px">Gallery</h2>
   <p class="sub">Tap a picture to enlarge.</p>
-  <div class="gallery">
-    <figure><img data-src="pic-01.jpg" alt="Goddess Bella" data-big="pic-01.jpg"></figure>
-    <figure><img data-src="pic-02.jpg" alt="Goddess Bella" data-big="pic-02.jpg"></figure>
-    <figure><img data-src="pic-03.jpg" alt="Goddess Bella" data-big="pic-03.jpg"></figure>
-    <figure><img data-src="pic-04.jpg" alt="Goddess Bella" data-big="pic-04.jpg"></figure>
-    <figure><img data-src="pic-05.jpg" alt="Goddess Bella" data-big="pic-05.jpg"></figure>
-    <figure><img data-src="pic-06.jpg" alt="Goddess Bella" data-big="pic-06.jpg"></figure>
-    <figure><img data-src="pic-07.jpg" alt="Goddess Bella" data-big="pic-07.jpg"></figure>
-    </div>
-  <h2 style="margin-top:46px">Videos</h2>
+  <div class="gallery" id="gallery"></div>
+  <h2 style="margin-top:46px">All Videos</h2>
   <p class="sub">Press play. No login needed.</p>
-  <div class="vgrid">
-    <div class="vcard"><video controls playsinline preload="none" data-poster="poster-01.jpg" data-src="vid-01.mp4"></video><div class="vtitle">Leashed · What have you done for me lately (1)</div></div>
-    <div class="vcard"><video controls playsinline preload="none" data-poster="poster-02.jpg" data-src="vid-02.mp4"></video><div class="vtitle">Leashed · What have you done for me lately (2)</div></div>
-    <div class="vcard"><video controls playsinline preload="none" data-poster="poster-03.jpg" data-src="vid-03.mp4"></video><div class="vtitle">Leashed · What have you done for me lately (3)</div></div>
-    <div class="vcard"><video controls playsinline preload="none" data-poster="poster-04.jpg" data-src="vid-04.mp4"></video><div class="vtitle">Slave of Bella #1</div></div>
-    <div class="vcard"><video controls playsinline preload="none" data-poster="poster-05.jpg" data-src="vid-05.mp4"></video><div class="vtitle">Lick the spit from My ass</div></div>
-    <div class="vcard"><video controls playsinline preload="none" data-poster="poster-06.jpg" data-src="vid-06.mp4"></video><div class="vtitle">Just too easy to manipulate you</div></div>
-    <div class="vcard"><video controls playsinline preload="none" data-poster="poster-07.jpg" data-src="vid-07.mp4"></video><div class="vtitle">I only like to see you on your payday</div></div>
-    <div class="vcard"><video controls playsinline preload="none" data-poster="poster-08.jpg" data-src="vid-08.mp4"></video><div class="vtitle">Tip here for more</div></div>
-    <div class="vcard"><video controls playsinline preload="none" data-poster="poster-09.jpg" data-src="vid-09.mp4"></video><div class="vtitle">Stream · 4 Dec 2024</div></div>
-    <div class="vcard"><video controls playsinline preload="none" data-poster="poster-10.jpg" data-src="vid-10.mp4"></video><div class="vtitle">Stream · 14 Jan 2023</div></div>
-    <div class="vcard"><video controls playsinline preload="none" data-poster="poster-11.jpg" data-src="vid-11.mp4"></video><div class="vtitle">Video 502</div></div>
-    </div>
+  <div class="vgrid" id="vgrid"></div>
   <p style="margin-top:26px">More in the <a class="btn primary" href="members.html">Members Vault</a></p>
 </div></section>
 
@@ -88,6 +75,22 @@
   <p class="sub">Pictures &amp; clips for sale. Previews are locked — buy to unlock.</p>
   <div class="grid" id="publicVault"></div>
   <p style="margin-top:24px"><a class="btn primary" href="members.html">Member Login</a></p>
+</div></section>
+
+<section id="tip"><div class="wrap">
+  <h2>Tip Goddess Bella</h2>
+  <p class="sub">Choose an amount. Revolut opens with the amount filled in. Add your username in the note so she sees who tipped.</p>
+  <div class="tipgrid" id="tipgrid"></div>
+  <div class="tipcustom"><input id="tipamt" inputmode="decimal" placeholder="Other amount (€)"><button class="btn primary" id="tipgo">Tip with Revolut</button></div>
+  <p class="sub" style="margin-top:12px;font-size:.85rem">Prefer another way? <a href="https://throne.com/thecruelmistress" target="_blank" rel="noopener">Throne</a> · crypto addresses below.</p>
+</div></section>
+
+<section id="comments" style="background:rgba(107,10,18,.12)"><div class="wrap">
+  <h2>Live Comments <span class="dot" style="display:inline-block;background:var(--red-bright)"></span></h2>
+  <p class="sub">Updates live. Members can post. Keep it respectful: rude or illegal comments are removed.</p>
+  <div id="cform" class="cform hidden"><textarea id="ctext" maxlength="300" rows="2" placeholder="Write a comment (max 300 characters)"></textarea><button class="btn primary" id="csend">Post</button><small id="cerr" class="err"></small></div>
+  <p id="clogin" class="sub hidden"><a class="btn primary" href="members.html">Log in to comment</a></p>
+  <div id="clist"></div>
 </div></section>
 
 <section id="pay"><div class="wrap">
@@ -117,10 +120,12 @@
 </div></section>
 
 <footer><div class="wrap">
+  <div class="flinks"><a href="terms.html">Terms</a> · <a href="privacy.html">Privacy</a> · <a href="removal.html">Request Content Removal</a> · <a href="members.html">Members</a> · <a href="chat.html">Chat</a></div>
+  18 U.S.C. 2257 / record-keeping: all performers are adults (18+) and their ID and consent records are kept by the producer, Goddess Bella (goddess.bella.1994@gmail.com).<br>
   © <span id="yr"></span> Goddess Bella · Adults 18+ only · All content is consensual fantasy &amp; entertainment.
 </div></footer>
 
-<div id="voice" class="voice" role="region" aria-label="Voice of Goddess Bella">
+<div id="voice" class="voice hidden" role="region" aria-label="Voice of Goddess Bella">
   <button id="vprev" class="vbtn sm" aria-label="Previous voice">⏮</button>
   <button id="vplay" class="vbtn" aria-label="Play or pause">▶</button>
   <button id="vnext" class="vbtn sm" aria-label="Next voice">⏭</button>
@@ -130,7 +135,7 @@
   <audio id="vaudio" loop preload="none"></audio>
 </div>
 <div id="vlist" class="vlist hidden"><div class="vlistin"><b>Choose a voice</b><div id="vbtns"></div></div></div>
-<div id="lightbox" class="lightbox hidden"><img id="lbimg" alt=""></div>
+<div id="lightbox" class="lightbox hidden"><img id="lbimg" alt="" draggable="false"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js"></script>
@@ -143,46 +148,74 @@
   document.getElementById('agree').onclick=()=>{try{sessionStorage.setItem('age18','1')}catch(e){} gate.remove(); document.body.style.overflow=''; revealMedia();};
   document.getElementById('yr').textContent=new Date().getFullYear();
 
-  // ---- reveal media only after the 18+ gate is passed ----
+  // ---- media comes from media.json (managed with upload.html) ----
+  const WM_TEXT='GODDESS BELLA · allmylinks.com/cruelmistress';
+  let gatePassed=false, VOICES=[], vcur=0, userPaused=false, started=false, videoPaused=false, todayIdx=0;
   function revealMedia(){
+    gatePassed=true; startHero();
     document.querySelectorAll('img[data-src]').forEach(i=>{ i.src=i.dataset.src; i.removeAttribute('data-src'); });
-    document.querySelectorAll('video[data-src]').forEach(v=>{ v.poster=v.dataset.poster; v.src=v.dataset.src; v.removeAttribute('data-src'); });
+    document.querySelectorAll('video[data-src]').forEach(v=>{ if(v.dataset.poster) v.poster=v.dataset.poster; v.src=v.dataset.src; v.removeAttribute('data-src'); });
+  }
+  const vcard=x=>`<div class="vcard"><div class="vwrap"><video controls controlsList="nodownload noremoteplayback" disablePictureInPicture disableRemotePlayback playsinline preload="none" data-poster="${esc(x.poster||'')}" data-src="${esc(x.file)}" data-f="${esc(x.file)}"></video>${x.burned?'':`<span class="wmark">${WM_TEXT}</span>`}</div><div class="vtitle">${esc(x.title||'')} <a class="vopen" href="video.html?v=${encodeURIComponent(x.file)}">Open ›</a></div></div>`;
+  function bindVideo(vid){
+    vid.addEventListener('play',()=>{ if(!va.paused){ va.pause(); videoPaused=true; }
+      try{ const k='pl_'+vid.dataset.f; if(!sessionStorage.getItem(k)){ sessionStorage.setItem(k,'1'); sb.rpc('bump_play',{f:vid.dataset.f}); } }catch(e){} });
+    const back=()=>{ if(videoPaused && !userPaused){ va.play().catch(()=>{}); } videoPaused=false; };
+    vid.addEventListener('pause',back); vid.addEventListener('ended',back);
+  }
+  function startHero(){ const hv=document.getElementById('herovid'); if(hv&&hv.dataset.src){ hv.src=hv.dataset.src; hv.removeAttribute('data-src'); hv.play().catch(()=>{}); } }
+  async function loadTop(all){
+    try{
+      const {data}=await sb.from('plays').select('file,n').order('n',{ascending:false}).limit(12);
+      const byFile={}; all.forEach(x=>byFile[x.file]=x);
+      const top=(data||[]).filter(r=>byFile[r.file]&&r.n>0).slice(0,6).map(r=>byFile[r.file]);
+      if(!top.length) return;
+      document.getElementById('topgrid').innerHTML=top.map(vcard).join('');
+      document.getElementById('topwrap').classList.remove('hidden');
+      document.querySelectorAll('#topgrid video').forEach(bindVideo);
+      if(gatePassed) revealMedia();
+    }catch(e){}
+  }
+  function renderMedia(m){
+    const g=document.getElementById('gallery'), v=document.getElementById('vgrid');
+    g.innerHTML=(m.pictures||[]).map(p=>`<figure><img data-src="${esc(p.file)}" alt="Goddess Bella" draggable="false"></figure>`).join('')||'<p class="sub">Coming soon.</p>';
+    window.MEDIA=m;
+    const all=(m.videos||[]);
+    v.innerHTML=all.map(vcard).join('')||'<p class="sub">Coming soon.</p>';
+    document.getElementById('latestgrid').innerHTML=all.slice(0,6).map(vcard).join('');
+    document.querySelectorAll('.vcard video').forEach(bindVideo);
+    if(m.hero){ const hv=document.getElementById('herovid'); hv.dataset.src=m.hero; if(gatePassed) startHero(); }
+    loadTop(all);
+    VOICES=m.voices||[];
+    document.getElementById('vbtns').innerHTML=VOICES.map((x,i)=>`<button class="vt" data-i="${i}">${i+1}. ${esc(x.title||'Voice')}</button>`).join('');
+    if(VOICES.length){ const d=new Date(); const dayNo=Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000); todayIdx=dayNo%VOICES.length; vload(todayIdx); document.getElementById('voice').classList.remove('hidden'); }
+    else document.getElementById('voice').classList.add('hidden');
+    if(gatePassed) revealMedia();
   }
   // ---- lightbox ----
   const lb=document.getElementById('lightbox'), lbimg=document.getElementById('lbimg');
-  document.querySelector('.gallery').addEventListener('click',e=>{ const i=e.target.closest('img'); if(!i||!i.src) return; lbimg.src=i.src; lb.classList.remove('hidden'); });
+  document.getElementById('gallery').addEventListener('click',e=>{ const f=e.target.closest('figure'); const i=f&&f.querySelector('img'); if(!i||!i.src) return; lbimg.src=i.src; lb.classList.remove('hidden'); });
   lb.onclick=()=>lb.classList.add('hidden');
   // ---- voice player: loops one track, a different one each day, all tracks listed ----
-  const VOICES=["Leashed · What have you done for me lately (1)", "Leashed · What have you done for me lately (2)", "Leashed · What have you done for me lately (3)", "Slave of Bella #1", "Lick the spit from My ass", "Just too easy to manipulate you", "I only like to see you on your payday", "Tip here for more", "Stream · 4 Dec 2024", "Stream · 14 Jan 2023", "Video 502"];
   const va=document.getElementById('vaudio'), vplay=document.getElementById('vplay'), vmute=document.getElementById('vmute');
-  let vcur=0, userPaused=false, started=false, videoPaused=false;
-  const dnow=new Date(); const dayNo=Math.floor(Date.UTC(dnow.getFullYear(),dnow.getMonth(),dnow.getDate())/86400000);
-  const todayIdx=dayNo%VOICES.length; vcur=todayIdx;
-  document.getElementById('vbtns').innerHTML=VOICES.map((v,i)=>`<button class="vt" data-i="${i}">${i+1}. ${v}</button>`).join('');
   function vui(){
-    document.getElementById('vname').textContent=(vcur+1)+'. '+VOICES[vcur]+(vcur===todayIdx?' · today':'');
+    if(!VOICES.length) return;
+    document.getElementById('vname').textContent=(vcur+1)+'. '+(VOICES[vcur].title||'Voice')+(vcur===todayIdx?' · today':'');
     vplay.textContent=va.paused?'▶':'⏸'; vmute.textContent=va.muted?'🔇':'🔊';
     document.querySelectorAll('.vt').forEach(b=>b.classList.toggle('on',+b.dataset.i===vcur));
   }
-  function vload(i){ vcur=(i+VOICES.length)%VOICES.length; va.src='voice-'+String(vcur+1).padStart(2,'0')+'.mp3'; vui(); }
-  async function vstart(){ if(started||userPaused) return; try{ await va.play(); started=true; }catch(e){} vui(); }
+  function vload(i){ vcur=(i+VOICES.length)%VOICES.length; va.src=VOICES[vcur].file; vui(); }
+  async function vstart(){ if(started||userPaused||!VOICES.length) return; try{ await va.play(); started=true; }catch(e){} vui(); }
   try{ va.muted=localStorage.getItem('voice_muted')==='1'; }catch(e){}
-  vload(vcur);
-  vplay.onclick=()=>{ if(va.paused){ userPaused=false; va.play().catch(()=>{}); started=true; } else { userPaused=true; va.pause(); } vui(); };
+  vplay.onclick=()=>{ if(!VOICES.length) return; if(va.paused){ userPaused=false; va.play().catch(()=>{}); started=true; } else { userPaused=true; va.pause(); } vui(); };
   vmute.onclick=()=>{ va.muted=!va.muted; try{localStorage.setItem('voice_muted',va.muted?'1':'0')}catch(e){} vui(); };
-  document.getElementById('vprev').onclick=()=>{ userPaused=false; vload(vcur-1); va.play().catch(()=>{}); started=true; };
-  document.getElementById('vnext').onclick=()=>{ userPaused=false; vload(vcur+1); va.play().catch(()=>{}); started=true; };
+  document.getElementById('vprev').onclick=()=>{ if(!VOICES.length) return; userPaused=false; vload(vcur-1); va.play().catch(()=>{}); started=true; };
+  document.getElementById('vnext').onclick=()=>{ if(!VOICES.length) return; userPaused=false; vload(vcur+1); va.play().catch(()=>{}); started=true; };
   document.getElementById('vlistbtn').onclick=()=>document.getElementById('vlist').classList.toggle('hidden');
   document.getElementById('vlist').onclick=e=>{ const b=e.target.closest('.vt'); if(b){ userPaused=false; vload(+b.dataset.i); va.play().catch(()=>{}); started=true; document.getElementById('vlist').classList.add('hidden'); } else if(e.target.id==='vlist') e.currentTarget.classList.add('hidden'); };
   va.addEventListener('play',vui); va.addEventListener('pause',vui);
-  // while a video is playing, pause her voice so they don't overlap; resume afterwards
-  document.querySelectorAll('.vcard video').forEach(v=>{
-    v.addEventListener('play',()=>{ if(!va.paused){ va.pause(); videoPaused=true; } });
-    const back=()=>{ if(videoPaused && !userPaused){ va.play().catch(()=>{}); } videoPaused=false; };
-    v.addEventListener('pause',back); v.addEventListener('ended',back);
-  });
-  // sound is only allowed after a tap, so start on the first tap/key (the 18+ button counts)
   ['pointerdown','touchstart','keydown','click'].forEach(ev=>document.addEventListener(ev,vstart,{passive:true}));
+  fetch('media.json?'+Date.now()).then(r=>r.json()).then(renderMedia).catch(()=>{ document.getElementById('gallery').innerHTML='<p class="sub">Coming soon.</p>'; });
   // copy buttons
   document.querySelectorAll('[data-copy]').forEach(b=>b.onclick=()=>{
     navigator.clipboard.writeText(document.getElementById(b.dataset.copy).textContent.trim());
@@ -204,6 +237,42 @@
     if(!items.length){el.innerHTML='<p class="sub">New drops coming soon.</p>';return;}
     el.innerHTML=items.map(i=>renderItem(i,null)).join('');
   });
+
+  /* ---- anti-download deterrents (cannot fully prevent copying; see guide) ---- */
+  ['contextmenu','dragstart'].forEach(ev=>document.addEventListener(ev,e=>{ if(e.target.closest&&e.target.closest('img,video,figure,.vwrap,.lightbox')) e.preventDefault(); }));
+  document.addEventListener('keydown',e=>{ if((e.ctrlKey||e.metaKey)&&['s','S'].includes(e.key)) e.preventDefault(); });
+
+  /* ---- tips (Revolut) ---- */
+  (function(){
+    const amts=[5,10,20,50,100], tg=document.getElementById('tipgrid');
+    const go=a=>{ a=Number(String(a).replace(',','.')); if(!(a>0)){ alert('Enter an amount.'); return; }
+      window.open(`https://revolut.me/${encodeURIComponent(REVOLUT_USER)}?amount=${Math.round(a*100)}&currency=${encodeURIComponent(CURRENCY)}&note=TIP`,'_blank','noopener'); };
+    tg.innerHTML=amts.map(a=>`<button class="btn ghost tipb" data-a="${a}">${CURRENCY_SYMBOL}${a}</button>`).join('');
+    tg.addEventListener('click',e=>{ const b=e.target.closest('[data-a]'); if(b) go(b.dataset.a); });
+    document.getElementById('tipgo').onclick=()=>go(document.getElementById('tipamt').value);
+  })();
+
+  /* ---- live comments ---- */
+  (async function(){
+    const list=document.getElementById('clist'); let me=null, admin=false;
+    const ago=d=>{ const s=Math.max(0,(Date.now()-new Date(d))/1000); return s<60?'just now':s<3600?Math.floor(s/60)+' min ago':s<86400?Math.floor(s/3600)+' h ago':new Date(d).toLocaleDateString(); };
+    async function load(){
+      const {data}=await sb.from('comments').select('*').order('created_at',{ascending:false}).limit(60);
+      list.innerHTML=(data||[]).map(c=>`<div class="cm"><b>${esc(c.username)}</b> <small>${esc(ago(c.created_at))}</small>${admin?` <a href="#" data-cdel="${esc(c.id)}">delete</a>`:''}<p>${esc(c.body)}</p></div>`).join('')||'<p class="sub">No comments yet. Be the first.</p>';
+    }
+    try{ me=await currentRole(); admin=!!(me&&me.role==='admin'); }catch(e){}
+    document.getElementById(me?'cform':'clogin').classList.remove('hidden');
+    await load();
+    try{ sb.channel('comments').on('postgres_changes',{event:'*',schema:'public',table:'comments'},load).subscribe(); }catch(e){}
+    setInterval(load,20000);
+    document.getElementById('csend').onclick=async()=>{
+      const t=document.getElementById('ctext'), er=document.getElementById('cerr'); er.textContent='';
+      const body=t.value.trim(); if(!body) return;
+      const r=await sb.from('comments').insert({body}); if(r.error){ er.textContent=/too fast/i.test(r.error.message)?'Slow down a little.':'Could not post.'; return; }
+      t.value=''; load();
+    };
+    list.addEventListener('click',async e=>{ const d=e.target.closest('[data-cdel]'); if(!d) return; e.preventDefault(); if(!confirm('Delete this comment?')) return; await sb.from('comments').delete().eq('id',d.dataset.cdel); load(); });
+  })();
 </script>
 </body>
 </html>
