@@ -28,6 +28,19 @@
     <div><span id="who" style="color:var(--muted);margin-right:12px"></span><button class="btn ghost" onclick="logout()">Log out</button></div>
   </div>
 
+  <div class="card" style="margin-bottom:18px" id="livepanel">
+    <h3>🔴 Live control <span id="livestate" style="font-size:.8rem;color:var(--muted)"></span></h3>
+    <p>Create a room (or start an X live), paste its link here, then tap <b>Go live</b>. Members see a banner and a Join button instantly. The home page shows "LIVE NOW" without the link.</p>
+    <label>Title</label><input id="lt" placeholder="e.g. Tonight's live session">
+    <label>Room or broadcast link (https://…)</label><input id="lu" placeholder="https://…">
+    <div style="margin-top:12px">
+      <button class="btn primary" id="golive">Go live</button>
+      <button class="btn ghost" id="endlive">End live</button>
+      <a class="btn ghost" id="tweetlive" href="#" target="_blank" rel="noopener">Post on X</a>
+    </div>
+    <p class="err" id="lmsg"></p>
+  </div>
+
   <div class="card" style="margin-bottom:18px">
     <h3>💰 Payments to confirm <button class="btn ghost" style="padding:4px 12px;margin-left:8px" id="rf">Refresh</button></h3>
     <p>When a member pays on Revolut, find their <b>reference code</b> in the payment note and tap <b>Mark paid</b>. The video unlocks for that member instantly.</p>
@@ -63,12 +76,38 @@ const $=id=>document.getElementById(id);
 const clean=n=>n.toLowerCase().replace(/[^a-z0-9._-]+/g,'-');
 const fmt=d=>d?new Date(d).toLocaleString():'';
 
+
+async function loadLiveAdmin(){
+  const L=await getLive(); if(!L) return;
+  $('lt').value=L.title||''; $('lu').value=L.room_url||'';
+  $('livestate').textContent=L.is_live?'● LIVE':'offline';
+}
+function updateTweet(){
+  const room=$('lu').value.trim(); let host=''; try{ host=new URL(room).hostname; }catch(e){}
+  const onLF=/(^|\.)loyalfans\.com$/i.test(host);
+  const t=$('lt').value.trim();
+  const text=(t?('🔴 LIVE NOW: '+t):'🔴 I am LIVE now')+(onLF?' on LoyalFans 😈':' — members, log in to join 😈');
+  const site=onLF?room:new URL('index.html',location.href).href;
+  $('tweetlive').href='https://twitter.com/intent/tweet?text='+encodeURIComponent(text)+'&url='+encodeURIComponent(site);
+}
+$('lt').addEventListener('input',updateTweet);
+$('lu').addEventListener('input',updateTweet);
+async function setLive(on){
+  const url=$('lu').value.trim();
+  if(on && !/^https:\/\//i.test(url)){ $('lmsg').textContent='Paste a link starting with https://'; return; }
+  const r=await sb.from('live_state').upsert({id:1,is_live:on,title:$('lt').value.trim()||null,room_url:url||null,updated_at:new Date().toISOString()});
+  $('lmsg').textContent=r.error?('Failed: '+r.error.message):(on?'You are LIVE ✓ — tap "Post on X" to announce.':'Live ended ✓');
+  loadLiveAdmin();
+}
+$('golive').onclick=()=>setLive(true);
+$('endlive').onclick=()=>setLive(false);
+
 async function gate(){
   const me = await currentRole();
   if(!me || me.role!=='admin') return false;
   $('login').classList.add('hidden'); $('area').classList.remove('hidden');
   $('who').textContent = me.username;
-  refresh(); return true;
+  refresh(); loadLiveAdmin(); updateTweet(); return true;
 }
 
 async function refresh(){
@@ -127,7 +166,7 @@ $('mk').onclick=async()=>{
     if(ins.error) throw ins.error;
     const ex=$('ex').value.trim()||null;
     if(vault_path||ex){ const f=await sb.from('content_files').insert({content_id:ins.data.id,vault_path,external_url:ex}); if(f.error) throw f.error; }
-    msg.textContent='Published ✓'; ['t','pr','tf','vf','ex'].forEach(k=>$(k).value=''); refresh();
+    msg.innerHTML='Published ✓ &nbsp;<a href="members.html">View in Vault →</a>'; ['t','pr','tf','vf','ex'].forEach(k=>$(k).value=''); refresh();
   }catch(e){ msg.textContent='Failed: '+(e.message||e); }
 };
 
@@ -148,6 +187,11 @@ document.addEventListener('click',async e=>{
     if(f?.vault_path) await sb.storage.from('vault').remove([f.vault_path]);
     await sb.from('content').delete().eq('id',id); refresh(); }
 });
+let ADMIN_READY=false;
+const _g=gate; gate=async function(){ const ok=await _g(); if(ok) ADMIN_READY=true; return ok; };
+window.addEventListener('pageshow',e=>{ if(e.persisted) gate(); });
+window.addEventListener('focus',()=>{ if(ADMIN_READY){ refresh(); loadLiveAdmin(); } });
+document.addEventListener('visibilitychange',()=>{ if(!document.hidden && ADMIN_READY){ refresh(); loadLiveAdmin(); } });
 gate();
 </script>
 </body>
