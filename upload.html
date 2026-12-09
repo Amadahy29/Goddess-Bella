@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Media Manager — Goddess Bella</title>
+<meta name="robots" content="noindex,nofollow">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+.drop{border:2px dashed var(--red-bright);border-radius:12px;padding:34px 16px;text-align:center;background:rgba(193,18,31,.08);cursor:pointer;transition:.2s}
+.drop.over{background:rgba(255,45,61,.25);border-style:solid}
+.drop b{display:block;font-size:1.15rem;color:#fff;margin-bottom:6px}
+.qrow{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.qrow .ic{font-size:1.5rem;width:34px;text-align:center}
+.qrow .nm{flex:1;min-width:140px}
+.qrow .nm small{display:block;color:var(--muted)}
+.qrow input{max-width:260px}
+.opts label{display:flex;gap:8px;align-items:center;text-transform:none;letter-spacing:0;font-size:.9rem;color:var(--text);margin:8px 0}
+.opts input{width:auto}
+#log{white-space:pre-wrap;font-family:ui-monospace,Menlo,monospace;font-size:.8rem;color:var(--muted);background:#0b0506;border:1px solid var(--line);border-radius:6px;padding:12px;max-height:240px;overflow:auto;margin-top:12px}
+.bar{height:8px;background:#2a0a0f;border-radius:5px;overflow:hidden;margin-top:10px}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--red),var(--red-bright));transition:width .2s}
+.mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:8px}
+.mgrid div{position:relative;aspect-ratio:1;border-radius:6px;overflow:hidden;border:1px solid var(--line);background:#150809}
+.mgrid img{width:100%;height:100%;object-fit:cover}
+.mgrid button{position:absolute;top:3px;right:3px;background:rgba(0,0,0,.8);color:#fff;border:1px solid var(--red);border-radius:4px;cursor:pointer;padding:2px 7px}
+.mrow{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.mrow span{flex:1;min-width:160px}
+.mrow .btn{padding:6px 12px;margin-left:6px}
+h3.sec{margin:22px 0 8px;color:#fff}
+</style>
+</head>
+<body>
+<nav><div class="wrap">
+  <div class="brand">MEDIA MANAGER</div>
+  <div class="links"><a href="index.html">Home</a><a href="admin.html">Admin</a></div>
+</div></nav>
+
+<div class="wrap" style="padding-top:22px;padding-bottom:70px">
+
+  <div class="card" style="margin-bottom:18px">
+    <h3>1 · Connect to GitHub <small id="conn" style="color:var(--muted);font-size:.8rem"></small></h3>
+    <p>Paste your GitHub access token once (see the guide). It is kept only in this browser and never put on the site.</p>
+    <label>Owner</label><input id="owner" value="Amadahy29">
+    <label>Repository</label><input id="repo" value="CruelGoddess-Bella">
+    <label>Branch</label><input id="branch" value="main">
+    <label>Access token</label><input id="token" type="password" autocomplete="off" placeholder="github_pat_…">
+    <div class="opts"><label><input type="checkbox" id="remember" checked> Remember on this device</label></div>
+    <button class="btn primary" id="save">Save &amp; test</button>
+    <button class="btn ghost" id="forget">Forget token</button>
+  </div>
+
+  <div class="card" style="margin-bottom:18px">
+    <h3>2 · Drop files</h3>
+    <div class="drop" id="drop"><b>Drop pictures, videos or audio here</b>or tap to choose files</div>
+    <input type="file" id="fileinput" multiple accept="image/*,video/*,audio/*" class="hidden">
+    <div id="queue" style="margin-top:12px"></div>
+    <div class="opts">
+      <label><input type="checkbox" id="optwm" checked> Add the “GODDESS BELLA · allmylinks.com/cruelmistress” watermark (burned into pictures, shown over videos)</label>
+      <label><input type="checkbox" id="optvoice" checked> Also use each video’s sound as a voice track</label>
+    </div>
+    <button class="btn primary" id="publish" disabled>Publish to site</button>
+    <div class="bar hidden" id="barwrap"><i id="bar"></i></div>
+    <div id="log" class="hidden"></div>
+  </div>
+
+  <div class="card">
+    <h3>3 · On the site now <button class="btn ghost" id="reload" style="padding:4px 12px;margin-left:8px">Reload</button></h3>
+    <div id="manage"><p class="sub">Connect first.</p></div>
+  </div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const WM1='GODDESS BELLA', WM2='allmylinks.com/cruelmistress';
+const API='https://api.github.com';
+let cfg={owner:'Amadahy29',repo:'CruelGoddess-Bella',branch:'main',token:''};
+let queue=[], busy=false;
+
+/* ---------- settings ---------- */
+(function load(){
+  try{ const s=JSON.parse(localStorage.getItem('bella_gh')||'null'); if(s) cfg=Object.assign(cfg,s); }catch(e){}
+  $('owner').value=cfg.owner; $('repo').value=cfg.repo; $('branch').value=cfg.branch; $('token').value=cfg.token||'';
+})();
+function readCfg(){ cfg={owner:$('owner').value.trim(),repo:$('repo').value.trim(),branch:$('branch').value.trim()||'main',token:$('token').value.trim()}; }
+function log(t){ const l=$('log'); l.classList.remove('hidden'); l.textContent+=t+'\n'; l.scrollTop=l.scrollHeight; }
+function setBar(p){ $('barwrap').classList.remove('hidden'); $('bar').style.width=Math.round(p*100)+'%'; }
+
+/* ---------- GitHub helpers ---------- */
+const enc=p=>p.split('/').map(encodeURIComponent).join('/');
+async function ghFetch(method,url,body){
+  const r=await fetch(url,{method,headers:Object.assign({'Authorization':'Bearer '+cfg.token,'Accept':'application/vnd.github+json'},body?{'Content-Type':'application/json'}:{}),body:body?JSON.stringify(body):undefined});
+  let data=null; try{ data=await r.json(); }catch(e){}
+  return {status:r.status,ok:r.ok,data};
+}
+const repoUrl=()=>`${API}/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}`;
+async function getFile(path){ return ghFetch('GET',`${repoUrl()}/contents/${enc(path)}?ref=${encodeURIComponent(cfg.branch)}&t=${Date.now()}`); }
+function blobToB64(blob){ return new Promise((res,rej)=>{ const fr=new FileReader(); fr.onload=()=>res(String(fr.result).split(',')[1]); fr.onerror=rej; fr.readAsDataURL(blob); }); }
+async function putFile(path,blob,msg){
+  const content=await blobToB64(blob);
+  let r=await ghFetch('PUT',`${repoUrl()}/contents/${enc(path)}`,{message:msg,content,branch:cfg.branch});
+  if(r.status===422||r.status===409){ const ex=await getFile(path); if(ex.ok&&ex.data&&ex.data.sha) r=await ghFetch('PUT',`${repoUrl()}/contents/${enc(path)}`,{message:msg,content,branch:cfg.branch,sha:ex.data.sha}); }
+  if(!r.ok) throw new Error(`${path}: ${r.status} ${(r.data&&r.data.message)||''}`);
+  return r;
+}
+async function delFile(path,msg){
+  const ex=await getFile(path); if(!ex.ok) return false;
+  const r=await ghFetch('DELETE',`${repoUrl()}/contents/${enc(path)}`,{message:msg,sha:ex.data.sha,branch:cfg.branch});
+  return r.ok;
+}
+async function readManifest(){
+  const r=await getFile('media.json');
+  if(r.status===404) return {sha:null,data:{pictures:[],videos:[],voices:[]}};
+  if(!r.ok) throw new Error('Cannot read media.json: '+r.status+' '+((r.data&&r.data.message)||''));
+  const bin=atob(r.data.content.replace(/\n/g,'')); const bytes=Uint8Array.from(bin,c=>c.charCodeAt(0));
+  const d=JSON.parse(new TextDecoder().decode(bytes));
+  d.pictures=d.pictures||[]; d.videos=d.videos||[]; d.voices=d.voices||[];
+  return {sha:r.data.sha,data:d};
+}
+async function writeManifest(data,sha,msg){
+  const content=btoa(unescape(encodeURIComponent(JSON.stringify(data,null,1))));
+  const body={message:msg,content,branch:cfg.branch}; if(sha) body.sha=sha;
+  const r=await ghFetch('PUT',`${repoUrl()}/contents/media.json`,body);
+  if(!r.ok) throw new Error('Cannot save media.json: '+r.status+' '+((r.data&&r.data.message)||''));
+}
+async function updateManifest(mutate,msg){
+  for(let i=0;i<3;i++){
+    const {sha,data}=await readManifest(); mutate(data);
+    try{ await writeManifest(data,sha,msg); return data; }catch(e){ if(i===2) throw e; await new Promise(r=>setTimeout(r,800)); }
+  }
+}
+
+$('save').onclick=async()=>{
+  readCfg();
+  try{ if($('remember').checked) localStorage.setItem('bella_gh',JSON.stringify(cfg)); else localStorage.removeItem('bella_gh'); }catch(e){}
+  $('conn').textContent='checking…';
+  try{
+    const r=await ghFetch('GET',repoUrl());
+    if(!r.ok){ $('conn').textContent='✗ '+r.status+' '+((r.data&&r.data.message)||'check token / names'); return; }
+    const can=r.data.permissions&&r.data.permissions.push;
+    $('conn').textContent=can?'✓ connected, can upload':'⚠ connected but token cannot write (needs Contents: Read and write)';
+    loadManage();
+  }catch(e){ $('conn').textContent='✗ '+e.message; }
+};
+$('forget').onclick=()=>{ try{localStorage.removeItem('bella_gh')}catch(e){} $('token').value=''; cfg.token=''; $('conn').textContent='token removed'; };
+
+/* ---------- queue ---------- */
+const kindOf=f=>f.type.startsWith('image/')?'image':f.type.startsWith('video/')?'video':f.type.startsWith('audio/')?'audio':(/\.(jpe?g|png|webp|gif)$/i.test(f.name)?'image':/\.(mp4|mov|m4v|webm)$/i.test(f.name)?'video':/\.(mp3|m4a|wav|ogg|aac)$/i.test(f.name)?'audio':null);
+const niceTitle=n=>n.replace(/\.[^.]+$/,'').replace(/[_-]+/g,' ').trim().slice(0,70)||'Untitled';
+const mb=b=>(b/1048576).toFixed(1)+' MB';
+function addFiles(list){
+  for(const f of list){
+    const k=kindOf(f); if(!k){ log('Skipped (unsupported): '+f.name); continue; }
+    if(f.size>95*1048576){ log('Skipped (over 95 MB, GitHub limit): '+f.name+' — shrink it first (free app: HandBrake, or on phone: Video Compress) then drop it again.'); continue; }
+    if(queue.some(x=>x.file.name===f.name&&x.file.size===f.size)){ log('Skipped (already in list): '+f.name); continue; }
+    queue.push({id:Math.random().toString(36).slice(2),file:f,kind:k,title:niceTitle(f.name)});
+  }
+  drawQueue();
+}
+function drawQueue(){
+  $('queue').innerHTML=queue.map(q=>`<div class="qrow" data-id="${q.id}">
+    <span class="ic">${q.kind==='image'?'🖼':q.kind==='video'?'🎬':'🎙'}</span>
+    <span class="nm">${esc(q.file.name)}<small>${mb(q.file.size)}${q.file.size>25*1048576?' · large, may be slow on a phone':''}</small></span>
+    ${q.kind==='image'?'':`<input data-title="${q.id}" value="${esc(q.title)}" placeholder="Title shown on the site">`}
+    <button class="btn ghost" data-rm="${q.id}" style="padding:6px 12px">✕</button></div>`).join('');
+  $('publish').disabled=!queue.length||busy;
+}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+$('queue').addEventListener('input',e=>{ const id=e.target.dataset.title; if(!id) return; const q=queue.find(x=>x.id===id); if(q) q.title=e.target.value; });
+$('queue').addEventListener('click',e=>{ const id=e.target.dataset.rm; if(!id) return; queue=queue.filter(x=>x.id!==id); drawQueue(); });
+const drop=$('drop');
+drop.onclick=()=>$('fileinput').click();
+$('fileinput').onchange=e=>{ addFiles(e.target.files); e.target.value=''; };
+['dragenter','dragover'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add('over');}));
+['dragleave','drop'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove('over');}));
+drop.addEventListener('drop',async e=>{
+  const items=[...(e.dataTransfer.items||[])].map(i=>i.webkitGetAsEntry&&i.webkitGetAsEntry()).filter(Boolean);
+  if(!items.length){ addFiles(e.dataTransfer.files); return; }
+  const out=[]; const walk=async en=>{ if(en.isFile){ await new Promise(r=>en.file(f=>{out.push(f);r();},r)); } else if(en.isDirectory){ const rd=en.createReader(); let all=[]; for(;;){ const part=await new Promise(r=>rd.readEntries(r,()=>r([]))); if(!part.length) break; all=all.concat(part); } for(const c of all) await walk(c); } };
+  for(const en of items) await walk(en); addFiles(out);
+});
+window.addEventListener('dragover',e=>e.preventDefault()); window.addEventListener('drop',e=>e.preventDefault());
+
+/* ---------- processing in the browser ---------- */
+function drawWatermark(ctx,w,h){
+  const s=Math.max(12,Math.round(w*0.03)), pad=Math.round(s*0.7);
+  ctx.textAlign='right'; ctx.textBaseline='bottom'; ctx.lineJoin='round';
+  ctx.font=`700 ${Math.round(s*0.78)}px sans-serif`;
+  ctx.lineWidth=s*0.2; ctx.strokeStyle='rgba(0,0,0,.85)'; ctx.fillStyle='rgba(255,255,255,.82)';
+  ctx.strokeText(WM2,w-pad,h-pad); ctx.fillText(WM2,w-pad,h-pad);
+  ctx.font=`700 ${s}px sans-serif`;
+  const y=h-pad-Math.round(s*0.95);
+  ctx.strokeText(WM1,w-pad,y); ctx.fillText(WM1,w-pad,y);
+}
+async function imageToJpeg(file,wm){
+  const bmp=await createImageBitmap(file,{imageOrientation:'from-image'});
+  const sc=Math.min(1,1400/bmp.width), w=Math.round(bmp.width*sc), h=Math.round(bmp.height*sc);
+  const c=document.createElement('canvas'); c.width=w; c.height=h; const ctx=c.getContext('2d');
+  ctx.drawImage(bmp,0,0,w,h); if(wm) drawWatermark(ctx,w,h);
+  return new Promise(res=>c.toBlob(res,'image/jpeg',0.85));
+}
+function videoPoster(file){
+  return new Promise(res=>{
+    const v=document.createElement('video'); v.muted=true; v.playsInline=true; v.preload='auto';
+    const url=URL.createObjectURL(file); let done=false;
+    const fin=b=>{ if(done) return; done=true; URL.revokeObjectURL(url); res(b); };
+    v.onloadedmetadata=()=>{ v.currentTime=Math.min(1,(v.duration||2)/2); };
+    v.onseeked=()=>{ try{ const s=Math.min(1,480/v.videoWidth), c=document.createElement('canvas'); c.width=Math.round(v.videoWidth*s); c.height=Math.round(v.videoHeight*s); c.getContext('2d').drawImage(v,0,0,c.width,c.height); c.toBlob(b=>fin(b),'image/jpeg',0.8); }catch(e){ fin(null); } };
+    v.onerror=()=>fin(null); setTimeout(()=>fin(null),20000); v.src=url;
+  });
+}
+function encodeWav(samples,rate){
+  const buf=new ArrayBuffer(44+samples.length*2), dv=new DataView(buf);
+  const wr=(o,s)=>{ for(let i=0;i<s.length;i++) dv.setUint8(o+i,s.charCodeAt(i)); };
+  wr(0,'RIFF'); dv.setUint32(4,36+samples.length*2,true); wr(8,'WAVE'); wr(12,'fmt '); dv.setUint32(16,16,true); dv.setUint16(20,1,true); dv.setUint16(22,1,true);
+  dv.setUint32(24,rate,true); dv.setUint32(28,rate*2,true); dv.setUint16(32,2,true); dv.setUint16(34,16,true); wr(36,'data'); dv.setUint32(40,samples.length*2,true);
+  let peak=0; for(let i=0;i<samples.length;i++){ const a=Math.abs(samples[i]); if(a>peak) peak=a; }
+  const g=peak>0?Math.min(4,0.92/peak):1;
+  for(let i=0;i<samples.length;i++){ const v=Math.max(-1,Math.min(1,samples[i]*g)); dv.setInt16(44+i*2,v<0?v*0x8000:v*0x7FFF,true); }
+  return new Blob([buf],{type:'audio/wav'});
+}
+async function fileToWav(file){
+  const buf=await file.arrayBuffer(); const AC=window.AudioContext||window.webkitAudioContext; const ac=new AC();
+  const audio=await ac.decodeAudioData(buf); ac.close();
+  const rate=22050, off=new OfflineAudioContext(1,Math.max(1,Math.ceil(audio.duration*rate)),rate);
+  const src=off.createBufferSource(); src.buffer=audio; src.connect(off.destination); src.start();
+  const out=await off.startRendering(); return encodeWav(out.getChannelData(0),rate);
+}
+const slug=n=>n.replace(/\.[^.]+$/,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,28)||'file';
+const extOf=(n,d)=>{ const m=/\.([a-z0-9]{2,4})$/i.exec(n); return m?m[1].toLowerCase():d; };
+
+/* ---------- publish ---------- */
+window.addEventListener('beforeunload',e=>{ if(busy){ e.preventDefault(); e.returnValue=''; } });
+async function withRetry(fn,tries=3){ let last; for(let i=0;i<tries;i++){ try{ return await fn(); }catch(e){ last=e; await new Promise(r=>setTimeout(r,1200*(i+1))); } } throw last; }
+$('publish').onclick=async()=>{
+  readCfg(); if(!cfg.token){ alert('Add your GitHub token first (step 1) and tap Save & test.'); return; }
+  busy=true; $('publish').disabled=true; $('log').textContent=''; setBar(0);
+  const wm=$('optwm').checked, voiceToo=$('optvoice').checked;
+  let added={pictures:[],videos:[],voices:[]}; let n=0, ok=0, fail=0; const total=queue.length; const failed=[];
+  const stampNow=new Date().toISOString();
+  async function flush(){
+    if(!(added.pictures.length||added.videos.length||added.voices.length)) return;
+    const a=added; added={pictures:[],videos:[],voices:[]};
+    await updateManifest(d=>{ d.pictures=a.pictures.concat(d.pictures); d.videos=a.videos.concat(d.videos); d.voices=d.voices.concat(a.voices); },'Update media list');
+    log('   ✓ saved to the site list');
+  }
+  for(const q of queue.slice()){
+    const stamp=Date.now().toString(36)+(n++);
+    log(`[${n}/${total}] ${q.file.name} (${mb(q.file.size)})`);
+    try{
+      if(q.kind==='image'){
+        const b=await imageToJpeg(q.file,wm); const path=`gallery/${stamp}-${slug(q.file.name)}.jpg`;
+        await withRetry(()=>putFile(path,b,'Add picture')); added.pictures.push({file:path,added:stampNow});
+      }else if(q.kind==='video'){
+        const base=`${stamp}-${slug(q.file.name)}`, vpath=`videos/${base}.${extOf(q.file.name,'mp4')}`;
+        let poster=null; const pb=await videoPoster(q.file);
+        if(pb){ poster=`posters/${base}.jpg`; await withRetry(()=>putFile(poster,pb,'Add poster')); } else log('   (no poster picture could be made)');
+        await withRetry(()=>putFile(vpath,q.file,'Add video'));
+        added.videos.push({file:vpath,poster:poster||'',title:q.title||niceTitle(q.file.name),burned:!wm,added:stampNow});
+        if(voiceToo){ try{ const wb=await fileToWav(q.file); const wpath=`voices/${base}.wav`; await withRetry(()=>putFile(wpath,wb,'Add voice')); added.voices.push({file:wpath,title:q.title||niceTitle(q.file.name)}); }catch(e){ log('   (no voice track from this video)'); } }
+      }else{
+        const path=`voices/${stamp}-${slug(q.file.name)}.${extOf(q.file.name,'mp3')}`;
+        await withRetry(()=>putFile(path,q.file,'Add voice')); added.voices.push({file:path,title:q.title||niceTitle(q.file.name)});
+      }
+      ok++; q.done=true; log('   uploaded ✓');
+    }catch(e){ fail++; failed.push(q.file.name); log('   ✗ FAILED: '+e.message); }
+    setBar(n/total);
+    if(n%5===0){ try{ await withRetry(flush); }catch(e){ log('   ✗ could not save list: '+e.message); } }
+  }
+  try{ await withRetry(flush); }catch(e){ log('\n✗ '+e.message+'\nFiles are uploaded but not listed yet. Tap Publish again is NOT needed: reload this page and use section 3 to check.'); }
+  queue=queue.filter(q=>!q.done);
+  log(`\nFinished: ${ok} uploaded, ${fail} failed.`+(fail?`\nFailed files stay in the list above. Tap Publish again to retry only those.`:'')+(ok?`\nThe live site updates in about 1–2 minutes.`:''));
+  busy=false; drawQueue(); loadManage();
+};
+
+/* ---------- manage existing ---------- */
+let sel=new Set();
+async function loadManage(){
+  const box=$('manage'); if(!cfg.token){ box.innerHTML='<p class="sub">Connect first.</p>'; return; }
+  try{
+    const {data}=await readManifest(); sel.clear();
+    const row=(kind,v,i)=>`<div class="mrow"><span><label style="display:inline-flex;gap:8px;align-items:center;text-transform:none;letter-spacing:0"><input type="checkbox" style="width:auto" data-sel="${kind}:${i}"> ${esc(v.title||v.file)}${data.hero===v.file?' <b style="color:var(--gold)">★ top loop</b>':''}</label></span><span>${kind==='videos'?`<button class="btn ghost" data-hero="${i}">Top loop</button>`:''}<button class="btn ghost" data-ren="${kind}" data-i="${i}">Rename</button></span></div>`;
+    box.innerHTML=`<p class="sub">Tick items, then tap “Remove selected”. Removing deletes the files too.</p><button class="btn primary" id="rmsel" style="margin-bottom:10px">Remove selected (0)</button>
+      <h3 class="sec">Pictures (${data.pictures.length})</h3><div class="mgrid">${data.pictures.map((p,i)=>`<div><img loading="lazy" src="${esc(p.file)}" alt=""><label style="position:absolute;left:4px;top:4px"><input type="checkbox" style="width:20px;height:20px" data-sel="pictures:${i}"></label></div>`).join('')}</div>
+      <h3 class="sec">Videos (${data.videos.length})</h3>${data.videos.map((v,i)=>row('videos',v,i)).join('')}
+      <h3 class="sec">Voices (${data.voices.length})</h3>${data.voices.map((v,i)=>row('voices',v,i)).join('')}`;
+    box.dataset.n=JSON.stringify({pictures:data.pictures.map(x=>x.file),videos:data.videos.map(x=>x.file),voices:data.voices.map(x=>x.file)});
+  }catch(e){ box.innerHTML='<p class="err">'+esc(e.message)+'</p>'; }
+}
+$('reload').onclick=loadManage;
+$('manage').addEventListener('change',e=>{ const k=e.target.dataset&&e.target.dataset.sel; if(!k) return; e.target.checked?sel.add(k):sel.delete(k); const b=document.getElementById('rmsel'); if(b) b.textContent='Remove selected ('+sel.size+')'; });
+$('manage').addEventListener('click',async e=>{
+  const b=e.target.closest('button'); if(!b) return;
+  try{
+    if(b.dataset.ren){
+      const {data}=await readManifest(); const it=data[b.dataset.ren][+b.dataset.i]; if(!it) return;
+      const t=prompt('New title:',it.title||''); if(t===null) return;
+      await updateManifest(d=>{ const x=d[b.dataset.ren].find(y=>y.file===it.file); if(x) x.title=t; },'Rename'); loadManage();
+    }else if(b.dataset.hero!==undefined){
+      const {data}=await readManifest(); const it=data.videos[+b.dataset.hero]; if(!it) return;
+      await updateManifest(d=>{ d.hero=it.file; },'Set top loop'); loadManage();
+    }else if(b.id==='rmsel'){
+      if(!sel.size){ alert('Tick at least one item first.'); return; }
+      if(!confirm('Remove '+sel.size+' item(s) from the site and delete their files? This cannot be undone.')) return;
+      b.disabled=true; b.textContent='Removing…';
+      const {data}=await readManifest(); const gone=[];
+      sel.forEach(k=>{ const [kind,i]=k.split(':'); const it=data[kind][+i]; if(it) gone.push({kind,it}); });
+      await updateManifest(d=>{ gone.forEach(g=>{ d[g.kind]=d[g.kind].filter(y=>y.file!==g.it.file); if(d.hero===g.it.file) delete d.hero; }); },'Remove from media list');
+      for(const g of gone){ await delFile(g.it.file,'Delete file'); if(g.it.poster) await delFile(g.it.poster,'Delete poster'); }
+      loadManage();
+    }
+  }catch(err){ alert('Something went wrong: '+err.message+'\nTap Reload and check the list.'); loadManage(); }
+});
+if(cfg.token){ $('save').click(); }
+</script>
+</body>
+</html>

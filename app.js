@@ -64,7 +64,7 @@ async function openVault(path,type){
   if(type==='video'){
     closeModal();
     const bg=document.createElement('div'); bg.className='modal-bg'; bg.id='modalbg';
-    bg.innerHTML=`<div class="modal" style="max-width:720px"><video controls playsinline autoplay style="width:100%;border-radius:6px" src="${esc(data.signedUrl)}"></video>
+    bg.innerHTML=`<div class="modal" style="max-width:720px"><video controls controlsList="nodownload noremoteplayback" disablePictureInPicture oncontextmenu="return false" playsinline autoplay style="width:100%;border-radius:6px" src="${esc(data.signedUrl)}"></video>
       <button class="btn ghost" style="margin-top:12px" data-close>Close</button></div>`;
     document.body.appendChild(bg);
   }else window.open(data.signedUrl,'_blank','noopener');
@@ -124,8 +124,15 @@ async function currentRole(){
   return data ? {id:u.id, role:data.role, username:data.username} : null;
 }
 async function login(username, password){
-  const email = username.trim().toLowerCase()+'@'+LOGIN_DOMAIN;
+  let name = username.trim().toLowerCase();
+  const email = name.includes('@') ? name : name+'@'+LOGIN_DOMAIN;
   const {error} = await sb.auth.signInWithPassword({email, password});
   return !error;
 }
 async function logout(){ await sb.auth.signOut(); location.reload(); }
+
+/* ---- live ---- */
+async function getLive(){
+  const {data} = await sb.from('live_state').select('*').eq('id',1).maybeSingle();
+  return data;
+}

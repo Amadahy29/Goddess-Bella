@@ -1,0 +1,57 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="rta" content="RTA-5042-1996-1400-1577-RTA"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="style.css"><title>Chat — Goddess Bella</title><meta name="robots" content="noindex,nofollow"></head><body>
+<nav><div class="wrap"><div class="brand">GODDESS BELLA</div><div class="links"><a href="index.html">Home</a><a href="chat.html">Chat</a><a href="members.html">Members</a></div></div></nav>
+<div id="login" class="box"><h2>Members Chat</h2><p class="sub" style="margin-bottom:12px">Log in to talk with Bella. Only members can chat.</p>
+ <label>Username</label><input id="u" autocomplete="username"><label>Password</label><input id="p" type="password" autocomplete="current-password">
+ <p class="err" id="err"></p><button class="btn primary" style="width:100%;margin-top:10px" id="go">Enter</button>
+ <p class="sub" style="text-align:center;margin-top:16px;font-size:.85rem">No login? Message the <a href="https://t.me/GoddessBellaBot">bot</a>.</p></div>
+<div id="area" class="wrap hidden" style="padding-bottom:90px">
+ <div class="topbar"><h2 style="margin:0" id="ttl">Chat with Bella</h2><div><span id="who" style="color:var(--muted);margin-right:12px"></span><button class="btn ghost" onclick="logout()">Log out</button></div></div>
+ <div id="threads" class="threads hidden"></div>
+ <p class="sub" id="who2" style="margin-bottom:8px"></p>
+ <div class="chatbox"><div class="msgs" id="msgs"></div>
+  <div class="chatform"><textarea id="t" rows="2" maxlength="1000" placeholder="Write a message…"></textarea><button class="btn primary" id="send">Send</button></div></div>
+ <p class="err" id="cerr"></p>
+ <p class="sub" style="margin-top:10px;font-size:.8rem">Private: only you and Bella can read this conversation. Be respectful. Never send passwords or bank details.</p>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="config.js"></script><script src="app.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+let ME=null, cur=null, names={};
+const hhmm=d=>new Date(d).toLocaleString([], {day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'});
+async function loadThreads(){
+  const {data:pr}=await sb.from('profiles').select('id,username'); (pr||[]).forEach(u=>names[u.id]=u.username);
+  const {data}=await sb.from('chat_messages').select('thread_user,body,created_at,from_admin').order('created_at',{ascending:false}).limit(500);
+  const seen={}, rows=[]; (data||[]).forEach(m=>{ if(!seen[m.thread_user]){ seen[m.thread_user]=1; rows.push(m); }});
+  $('threads').innerHTML=rows.map(m=>'<div class="thr'+(m.thread_user===cur?' on':'')+'" data-t="'+esc(m.thread_user)+'"><b>'+esc(names[m.thread_user]||'member')+'</b><small>'+esc((m.from_admin?'You: ':'')+m.body.slice(0,40))+'</small></div>').join('')||'<p class="sub">No conversations yet.</p>';
+  if(!cur&&rows.length){ cur=rows[0].thread_user; }
+  $('who2').textContent=cur?('Conversation with '+(names[cur]||'member')):'';
+}
+async function loadMsgs(){
+  if(!cur) { $('msgs').innerHTML='<p class="sub">Nothing yet.</p>'; return; }
+  const {data}=await sb.from('chat_messages').select('*').eq('thread_user',cur).order('created_at',{ascending:true}).limit(300);
+  const mine=ME.role==='admin';
+  const el=$('msgs'), atEnd=el.scrollTop+el.clientHeight>=el.scrollHeight-40;
+  el.innerHTML=(data||[]).map(m=>{ const me=mine?m.from_admin:!m.from_admin; return '<div class="msg'+(me?' me':'')+'"><b style="font-size:.72rem;opacity:.8">'+(m.from_admin?'Goddess Bella':esc(names[m.thread_user]||ME.username))+'</b><br>'+esc(m.body)+'<small>'+esc(hhmm(m.created_at))+'</small></div>'; }).join('')||'<p class="sub">Say hello to Bella.</p>';
+  if(atEnd) el.scrollTop=el.scrollHeight;
+}
+async function refresh(){ if(!ME) return; if(ME.role==='admin') await loadThreads(); await loadMsgs(); }
+async function show(){
+  ME=await currentRole(); if(!ME) return;
+  $('login').classList.add('hidden'); $('area').classList.remove('hidden');
+  $('who').textContent=ME.username;
+  if(ME.role==='admin'){ $('threads').classList.remove('hidden'); $('ttl').textContent='Member chats'; $('threads').onclick=e=>{ const t=e.target.closest('[data-t]'); if(t){ cur=t.dataset.t; refresh(); } }; }
+  else { cur=ME.id; names[ME.id]=ME.username; }
+  await refresh(); $('msgs').scrollTop=$('msgs').scrollHeight;
+  try{ sb.channel('chat').on('postgres_changes',{event:'*',schema:'public',table:'chat_messages'},refresh).subscribe(); }catch(e){}
+  setInterval(refresh,8000);
+}
+$('send').onclick=async()=>{
+  const body=$('t').value.trim(); if(!body||!cur) return; $('cerr').textContent='';
+  const r=await sb.from('chat_messages').insert({thread_user:cur,body});
+  if(r.error){ $('cerr').textContent=/too fast/i.test(r.error.message)?'Slow down a little.':'Could not send. Run chat setup SQL / log in again.'; return; }
+  $('t').value=''; refresh();
+};
+async function doLogin(){ const er=$('err'); er.textContent=''; try{ if(!(await login($('u').value,$('p').value))){ er.textContent='Wrong username or password.'; return; } show(); }catch(e){ er.textContent='Login unavailable right now.'; } }
+$('go').onclick=doLogin; $('p').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin();});
+show();
+</script></body></html>

@@ -11,7 +11,7 @@
 <body>
 <nav><div class="wrap">
   <div class="brand">GODDESS BELLA</div>
-  <div class="links"><a href="index.html">Home</a><a href="admin.html">Admin</a></div>
+  <div class="links"><a href="index.html">Home</a><a href="admin.html" id="adminlink" class="hidden">Admin</a></div>
 </div></nav>
 
 <div id="login" class="box">
@@ -28,6 +28,9 @@
     <h2 style="margin:0">The Vault</h2>
     <div><span id="who" style="color:var(--muted);margin-right:12px"></span><button class="btn ghost" onclick="logout()">Log out</button></div>
   </div>
+  <a id="adminbtn" class="btn primary hidden" href="admin.html" style="margin-bottom:18px">⚙️ Open Admin Panel (upload / confirm payments)</a>
+  <a class="btn primary" href="chat.html" style="margin:0 8px 18px 0">💬 Chat with Bella</a>
+  <div id="livebox" class="livebox hidden"></div>
   <p class="sub" style="margin-bottom:18px">Tap <b>Buy</b> on a video to unlock it. Pay with Revolut using your reference code; it unlocks once Bella confirms.</p>
   <div class="grid" id="grid"></div>
 </div>
@@ -42,14 +45,37 @@ async function render(){
   document.getElementById('grid').innerHTML = list.length ? list.map(e=>renderItem(null,e)).join('') : '<p class="sub">Nothing here yet — check back soon.</p>';
 }
 function onPurchaseChanged(){ render(); }
+async function renderLive(){
+  const box=document.getElementById('livebox');
+  let L=null; try{ L=await getLive(); }catch(e){}
+  if(!L||!L.is_live||!L.room_url){ box.classList.add('hidden'); box.innerHTML=''; return; }
+  box.classList.remove('hidden');
+  const url=esc(safeUrl(L.room_url));
+  let host=''; try{ host=new URL(L.room_url).hostname; }catch(e){}
+  const noEmbed=/(^|\.)(loyalfans\.com|onlyfans\.com|x\.com|twitter\.com|t\.me)$/i.test(host);
+  box.innerHTML=`<h3><span class="dot" style="background:var(--red-bright)"></span>LIVE NOW${L.title?' · '+esc(L.title):''}</h3>
+    <a class="btn primary" href="${url}" target="_blank" rel="noopener">${noEmbed?'Join the live':'Open live in new tab'}</a>
+    ${noEmbed?'':'<button class="btn ghost" id="embedbtn">Watch here</button>'}
+    <div id="embedwrap"></div>`;
+  const eb=document.getElementById('embedbtn');
+  if(eb) eb.onclick=()=>{
+    document.getElementById('embedwrap').innerHTML=`<iframe src="${url}" allow="camera; microphone; autoplay; fullscreen; display-capture; picture-in-picture"></iframe>`;
+  };
+}
 async function show(){
   ME = await currentRole(); if(!ME) return;
   document.getElementById('login').classList.add('hidden');
   document.getElementById('area').classList.remove('hidden');
   document.getElementById('who').textContent = ME.username + (ME.role==='admin'?' (admin)':'');
+  if(ME.role==='admin'){ document.getElementById('adminlink').classList.remove('hidden'); document.getElementById('adminbtn').classList.remove('hidden'); }
   await render();
+  renderLive();
+  setInterval(renderLive,30000);
+  try{ sb.channel('live').on('postgres_changes',{event:'*',schema:'public',table:'live_state'},()=>renderLive()).subscribe(); }catch(e){}
 }
-window.addEventListener('focus',()=>{ if(ME) render(); });
+window.addEventListener('focus',()=>{ if(ME){ render(); renderLive(); } });
+window.addEventListener('pageshow',e=>{ if(e.persisted && ME){ render(); renderLive(); } });
+document.addEventListener('visibilitychange',()=>{ if(!document.hidden && ME){ render(); renderLive(); } });
 async function doLogin(){
   const err=document.getElementById('err'); err.textContent='';
   try{
